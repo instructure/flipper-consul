@@ -62,12 +62,12 @@ module Flipper
 
         feature.gates.each do |gate|
           result[gate.key] = case gate.data_type
-          when :boolean, :integer
+          when :boolean, :integer, :json
             values[gate.key.to_s]
           when :set
             gate_values_as_set(values, gate)
           else
-            unsupported_data_type gate.data_type
+            raise "#{gate.data_type} is not supported by #{self.class} yet"
           end
         end
 
@@ -92,8 +92,10 @@ module Flipper
           @client.put key(feature, gate), thing.value.to_s
         when :set
           @client.put set_member_key(feature, gate, thing), '1'
+        when :json
+          @client.put key(feature, gate), thing.value.to_json
         else
-          unsupported_data_type gate.data_type
+          raise "#{gate.data_type} is not supported by #{self.class} yet"
         end
 
         true
@@ -114,8 +116,10 @@ module Flipper
           @client.put key(feature, gate), thing.value.to_s
         when :set
           @client.delete set_member_key(feature, gate, thing)
+        when :json
+          @client.delete key(feature, gate)
         else
-          unsupported_data_type gate.data_type
+          raise "#{gate.data_type} is not supported by #{self.class} yet"
         end
 
         true
